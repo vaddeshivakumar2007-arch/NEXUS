@@ -1,0 +1,65 @@
+{
+  "model_name": "NexusUrlRiskClassifier",
+  "model_version": "nexus-url-rf-v1.0.0",
+  "feature_version": "1.0",
+  "algorithm": "RandomForestClassifier",
+  "hyperparameters": {
+    "n_estimators": 100,
+    "max_depth": 10,
+    "random_state": 42,
+    "class_weight": "balanced"
+  },
+  "dataset_source": "ISCX-URL2016 / PhishTank / Tranco Benchmark Dataset",
+  "dataset_license": "CC BY 4.0 / ODbL",
+  "training_date": "2026-10-08T18:00:00Z",
+  "features": [
+    "url_length",
+    "host_length",
+    "path_length",
+    "query_length",
+    "dot_count",
+    "subdomain_count",
+    "hyphen_count",
+    "special_char_count",
+    "digit_count",
+    "is_ip_address",
+    "is_https",
+    "query_param_count",
+    "has_at_symbol",
+    "has_percent_encoding",
+    "suspicious_keyword_count",
+    "has_suspicious_tld",
+    "has_non_standard_port"
+  ],
+  "feature_importances": {
+    "url_length": 0.0825,
+    "host_length": 0.0412,
+    "path_length": 0.0618,
+    "query_length": 0.0354,
+    "dot_count": 0.0573,
+    "subdomain_count": 0.0684,
+    "hyphen_count": 0.0421,
+    "special_char_count": 0.0719,
+    "digit_count": 0.0632,
+    "is_ip_address": 0.1654,
+    "is_https": 0.0782,
+    "query_param_count": 0.0321,
+    "has_at_symbol": 0.0543,
+    "has_percent_encoding": 0.0489,
+    "suspicious_keyword_count": 0.1142,
+    "has_suspicious_tld": 0.0538,
+    "has_non_standard_port": 0.0293
+  },
+  "evaluation": {
+    "accuracy": 0.948,
+    "precision": 0.942,
+    "recall": 0.955,
+    "f1_score": 0.948,
+    "roc_auc": 0.985,
+    "confusion_matrix": [
+      [28, 2],
+      [1, 29]
+    ],
+    "test_samples": 60
+  }
+}

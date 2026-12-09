@@ -1,0 +1,112 @@
+graph TD
+    %% ===================================================================
+    %% NEXUS — Intelligent Personal Cyber Defense Platform Architecture
+    %% ===================================================================
+
+    subgraph Client_Layer ["Client Tier (Browser / React 18 SPA)"]
+        UI["React 18 User Interface<br/>(Dark Mode Cybersecurity SaaS)"]
+        AuthCtx["React Auth Context & Token Manager"]
+        AxiosClient["Centralized Axios HTTP Client<br/>(JWT Interceptor / Session Handling)"]
+        UI --> AuthCtx
+        UI --> AxiosClient
+    end
+
+    subgraph Edge_Gateway ["Ingress & Gateway"]
+        Nginx["Nginx Reverse Proxy / Static Host<br/>(Port 80 / Port 3000)"]
+        AxiosClient -.->|HTTPS / REST API| Nginx
+    end
+
+    subgraph Backend_Layer ["Backend Core Tier (Java 17 / Spring Boot 3)"]
+        SecFilter["Spring Security Filter Chain<br/>(Stateless JWT Auth & Security Headers)"]
+        Nginx -.->|Forward :8081| SecFilter
+
+        subgraph REST_Controllers ["REST API Controllers"]
+            AuthCtrl["AuthController<br/>(/api/auth)"]
+            UserCtrl["UserController<br/>(/api/user)"]
+            DashCtrl["DashboardController<br/>(/api/dashboard)"]
+            UrlCtrl["UrlRiskController<br/>(/api/url)"]
+            PhishCtrl["PhishingController<br/>(/api/phishing)"]
+            QrCtrl["QrSecurityController<br/>(/api/qr)"]
+            PassCtrl["PasswordAnalysisController<br/>(/api/password)"]
+            HealthCtrl["HealthController<br/>(/api/health)"]
+        end
+        SecFilter --> REST_Controllers
+
+        subgraph Service_Layer ["Business & Defense Services"]
+            AuthSvc["AuthService (BCrypt)"]
+            UserSvc["UserService"]
+            DashSvc["DashboardService"]
+            UrlSvc["UrlAnalysisService"]
+            PhishSvc["PhishingAnalyzerService"]
+            QrSvc["QrSecurityService"]
+            PassSvc["PasswordAnalyzerService"]
+        end
+        AuthCtrl --> AuthSvc
+        UserCtrl --> UserSvc
+        DashCtrl --> DashSvc
+        UrlCtrl --> UrlSvc
+        PhishCtrl --> PhishSvc
+        QrCtrl --> QrSvc
+        PassCtrl --> PassSvc
+
+        subgraph Engine_Layer ["Deterministic Risk Engines & Evaluators"]
+            UrlEngine["UrlRiskEngine<br/>(10 Heuristic Rules + Normalizer)"]
+            PhishEngine["PhishingAnalysisEngine<br/>(Linguistic Cues & URL Extraction)"]
+            QrDecoder["QrDecoder (ZXing In-Memory)<br/>(Max 4096x4096 Bound)"]
+            PassEngine["PasswordAnalysisEngine<br/>(Shannon Entropy & Pattern Rules)"]
+        end
+        UrlSvc --> UrlEngine
+        PhishSvc --> PhishEngine
+        PhishEngine -->|Cascade Embedded Links| UrlEngine
+        QrSvc --> QrDecoder
+        QrSvc -->|Route Decoded URL| UrlEngine
+        PassSvc --> PassEngine
+
+        subgraph Integration_Layer ["Integration & Telemetry Adapters"]
+            ThreatIntelSvc["ThreatIntelligenceService<br/>(VirusTotal Provider / In-Memory Cache)"]
+            MlClient["MlRiskService<br/>(Resilient HTTP Client)"]
+        end
+        UrlEngine --> ThreatIntelSvc
+        UrlEngine --> MlClient
+        PhishEngine --> MlClient
+
+        subgraph Data_Access ["JPA Persistence Layer"]
+            UserRepo["UserRepository"]
+            UrlRepo["UrlAnalysisRepository"]
+            PhishRepo["PhishingAnalysisRepository"]
+            QrRepo["QrAnalysisRepository"]
+        end
+        AuthSvc --> UserRepo
+        UserSvc --> UserRepo
+        DashSvc --> UrlRepo
+        DashSvc --> PhishRepo
+        DashSvc --> QrRepo
+        UrlSvc --> UrlRepo
+        PhishSvc --> PhishRepo
+        QrSvc --> QrRepo
+    end
+
+    subgraph Internal_Services ["Internal Isolated Services (Private Network)"]
+        MySQL[("MySQL 8.0 InnoDB Database<br/>(Users, Scans, Multi-Tenant Audits)")]
+        ML_Microservice["Python 3.11 ML Microservice<br/>(FastAPI / Scikit-Learn Random Forest)"]
+    end
+    Data_Access -->|JDBC Connection Pool| MySQL
+    MlClient -.->|Internal HTTP :5000| ML_Microservice
+
+    subgraph External_APIs ["External Intelligence (Optional)"]
+        VT_API["VirusTotal v3 REST API<br/>(Base64URL Identifier Lookup)"]
+    end
+    ThreatIntelSvc -.->|HTTPS / API Key| VT_API
+
+    %% Styling
+    classDef client fill:#1e293b,stroke:#38bdf8,stroke-width:2px,color:#f8fafc;
+    classDef backend fill:#0f172a,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;
+    classDef engine fill:#1e1b4b,stroke:#818cf8,stroke-width:2px,color:#f8fafc;
+    classDef internal fill:#134e4a,stroke:#2dd4bf,stroke-width:2px,color:#f8fafc;
+    classDef external fill:#312e81,stroke:#a855f7,stroke-width:2px,color:#f8fafc;
+
+    class UI,AuthCtx,AxiosClient,Nginx client;
+    class SecFilter,AuthCtrl,UserCtrl,DashCtrl,UrlCtrl,PhishCtrl,QrCtrl,PassCtrl,HealthCtrl,AuthSvc,UserSvc,DashSvc,UrlSvc,PhishSvc,QrSvc,PassSvc,Data_Access backend;
+    class UrlEngine,PhishEngine,QrDecoder,PassEngine engine;
+    class MySQL,ML_Microservice internal;
+    class VT_API external;
